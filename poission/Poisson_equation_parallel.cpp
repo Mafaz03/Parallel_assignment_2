@@ -54,13 +54,13 @@ int main(int argc, char** argv){
         int right = (rank == size-1) ? MPI_PROC_NULL : rank + 1;
 
         // send right to next rank's prev left
-        MPI_Sendrecv(phi[local_Nx].data(), Ny, MPI_DOUBLE, right, 0,
-                    phi[0].data(),         Ny, MPI_DOUBLE, left, 0,
+        MPI_Sendrecv(phi_old[local_Nx].data(), Ny, MPI_DOUBLE, right, 0,
+                    phi_old[0].data(),         Ny, MPI_DOUBLE, left, 0,
                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 
         // send left to prev rank's prev right
-        MPI_Sendrecv(phi[1].data()        , Ny, MPI_DOUBLE, left, 1,
-                    phi[local_Nx+1].data(), Ny, MPI_DOUBLE, right, 1,
+        MPI_Sendrecv(phi_old[1].data()        , Ny, MPI_DOUBLE, left, 1,
+                    phi_old[local_Nx+1].data(), Ny, MPI_DOUBLE, right, 1,
                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 
         for (int j = 1; j <= Ny-2; j++)
@@ -155,7 +155,7 @@ int main(int argc, char** argv){
 
     // saving
     if (rank == 0){
-        std::ofstream file("poission_parallel_p_8.dat");
+        std::ofstream file("poission_parallel_p_" + std::to_string(rank) + ".dat");
         int total_Nx = phi_master.size() / Ny;
 
         for (int i = 0; i < total_Nx; i++){
